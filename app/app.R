@@ -179,19 +179,27 @@ server <- function(input, output, session) {
     
     # Row 2: Latest paired samples (same shared x-axis)
     p_samp_ctrl <- if (length(rv$last_ctrl) > 0) {
+      mean_ctrl <- mean(rv$last_ctrl)
       ggplot(data.frame(x = rv$last_ctrl), aes(x = x)) +
         geom_histogram(bins = 15, fill = "#2C445F", colour = "white") +
         coord_cartesian(xlim = rng_shared) +
-        labs(title = paste0("Latest control sample (n=", n_label, ")"), x = NULL, y = "Count") +
+        labs(
+          title = paste0("Latest control sample (n=", n_label, ", mean=", round(mean_ctrl, 2), ")"),
+          x = NULL, y = "Count"
+        ) +
         theme_minimal()
     } else {
       ggplot() + labs(title = "Latest control sample (click button)") + theme_void()
     }
     p_samp_exp <- if (length(rv$last_exp) > 0) {
+      mean_exp <- mean(rv$last_exp)
       ggplot(data.frame(x = rv$last_exp), aes(x = x)) +
         geom_histogram(bins = 15, fill = "#89BFD7", colour = "white") +
         coord_cartesian(xlim = rng_shared) +
-        labs(title = paste0("Latest experimental sample (n=", n_label, ")"), x = NULL, y = "Count") +
+        labs(
+          title = paste0("Latest experimental sample (n=", n_label, ", mean=", round(mean_exp, 2), ")"),
+          x = NULL, y = "Count"
+        ) +
         theme_minimal()
     } else {
       ggplot() + labs(title = "Latest experimental sample (click button)") + theme_void()
@@ -208,6 +216,7 @@ server <- function(input, output, session) {
     }
     
     row3 <- if (length(rv$diffs) > 0) {
+      last_diff <- tail(rv$diffs, 1)
       g3 <- ggplot(data.frame(diff = rv$diffs), aes(x = diff))
       if (!is.null(breaks_seq)) {
         g3 <- g3 + geom_histogram(breaks = breaks_seq, fill = "#3C82B3", colour = "white")
@@ -216,7 +225,10 @@ server <- function(input, output, session) {
       }
       g3 +
         labs(
-          title = paste0("Sampling distribution of mean diff (exp - ctrl, reps=", length(rv$diffs), ")"),
+          title = paste0(
+            "Sampling distribution of mean diff (exp - ctrl, reps=", length(rv$diffs),
+            ", last diff=", round(last_diff, 2), ")"
+          ),
           x = "Mean difference", y = "Count"
         ) +
         theme_minimal()
@@ -316,7 +328,6 @@ server <- function(input, output, session) {
         geom_rect(aes(xmin = xmin, xmax = xmax, ymin = 0, ymax = count, fill = tail), colour = NA) +
         geom_rect(data = hist5_df, aes(xmin = xmin, xmax = xmax, ymin = 0, ymax = count),
                   fill = NA, colour = "white") +
-        #geom_vline(xintercept = obs_d, linetype = "solid", colour = "#111111", linewidth = 1.0) +
         geom_vline(xintercept = c(lo_cut, hi_cut), linetype = "dashed", colour = "#4D4D4D", linewidth = 0.8) +
         scale_fill_manual(values = c(
           "Interior" = "#3C82B3",
